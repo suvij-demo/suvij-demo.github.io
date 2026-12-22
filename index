@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Золотий Сувій — Інтерактивний портал Лісового Містечка</title>
+<style>
+  :root {
+    --bg: #FDF8EC;
+    --card: #FFFDF7;
+    --emerald: #1E4D3B;
+    --emerald-dark: #133326;
+    --bronze: #9E6B1E;
+    --gold: #C99A4B;
+    --gold-light: #F3E5C3;
+    --mint: #F2F7F4;
+    --ink: #242019;
+    --muted: #665B4C;
+    --ok-bg: #E6F4EC;
+    --ok-br: #2E7D52;
+    --ok-tx: #164E31;
+    --err-bg: #FDECEC;
+    --err-br: #C53030;
+    --err-tx: #8B1E1E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px 10px 44px;
+    background: radial-gradient(circle at top, #FFFDF7 0%, #F4E7C8 100%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.55;
+  }
+
+  .shell {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 4px double var(--gold);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(42, 34, 20, 0.14);
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+    color: var(--bg);
+    padding: 22px 18px 20px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .kicker {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #E8C987;
+    margin-bottom: 6px;
+  }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 5vw, 30px);
+    color: #FFFDF7;
+  }
+
+  header p {
+    margin: 0 auto;
+    max-width: 600px;
+    font-size: 14px;
+    color: #DCE9E2;
+    font-style: italic;
+  }
+
+  .content { padding: 18px 16px 26px; }
+
+  /* Вибір віку */
+  .age-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 580px) {
+    .age-grid { grid-template-columns: 1fr; }
+  }
+
+  .age-btn {
+    background: var(--bg);
+    border: 2px solid var(--gold-light);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+
+  .age-btn:hover, .age-btn.active {
+    border-color: var(--emerald);
+    background: var(--mint);
+    box-shadow: 0 6px 16px rgba(30, 77, 59, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .age-btn.active { border-width: 2.5px; }
+
+  .age-title {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--emerald);
+    margin-bottom: 4px;
+  }
+
+  .age-desc {
+    display: block;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .section-box {
+    display: none;
+    background: var(--bg);
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 20px;
+  }
+
+  .section-box.visible { display: block; }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: var(--emerald);
+    border-bottom: 1px dashed var(--gold);
+    padding-bottom: 8px;
+  }
+
+  .story-card {
+    background: var(--card);
+    border-left: 4px solid var(--bronze);
+    padding: 13px 15px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 12px 0;
+  }
+
+  .choice-btn {
+    background: var(--card);
+    border: 1.5px solid #D4C39A;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .choice-btn:hover { border-color: var(--emerald); background: var(--mint); }
+  .choice-btn.ok { background: var(--ok-bg); border-color: var(--ok-br); color: var(--ok-tx); font-weight: 700; }
+  .choice-btn.err { background: var(--err-bg); border-color: var(--err-br); color: var(--err-tx); }
+
+  .feedback {
+    display: none;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13.5px;
+    margin-top: 10px;
+  }
+
+  .feedback.ok { display: block; background: var(--ok-bg); border-left: 4px solid var(--ok-br); color: var(--ok-tx); }
+  .feedback.err { display: block; background: var(--err-bg); border-left: 4px solid var(--err-br); color: var(--err-tx); }
+
+  /* Вкладки для старших */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--emerald);
+    background: var(--card);
+    color: var(--emerald);
+    border-radius: 10px;
+    font-family: system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active { background: var(--emerald); color: #FFFDF7; }
+  .trainer-pane { display: none; }
+  .trainer-pane.active { display: block; }
+
+  /* Рентген договору */
+  .xray-doc {
+    background: #FFFFFF;
+    border: 2px solid #D4C39A;
+    border-radius: 10px;
+    padding: 16px 18px;
+    line-height: 1.75;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .xray-clause {
+    padding: 2px 4px;
+    border-radius: 5px;
+    cursor: pointer;
+    border-bottom: 1.5px dashed transparent;
+    transition: 0.15s;
+  }
+
+  .xray-clause:hover { background: #FEF6E4; border-bottom-color: var(--bronze); }
+  .xray-clause.found-trap { background: var(--err-bg); border-bottom: 2px solid var(--err-br); color: var(--err-tx); font-weight: 700; }
+  .xray-clause.safe-checked { background: var(--ok-bg); border-bottom: 2px solid var(--ok-br); color: var(--ok-tx); }
+
+  /* Ключі прогресу */
+  .keys-box {
+    background: linear-gradient(135deg, #FFFDF7 0%, #F4E8CC 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+  }
+
+  .keys-grid {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin: 10px 0 6px;
+  }
+
+  .key-chip {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .key-open { background: var(--emerald); color: #FFFDF7; }
+  .key-locked { background: #E9DFC9; color: var(--muted); }
+
+  /* Карта всесвіту */
+  .catalog {
+    background: var(--card);
+    border: 1.5px solid var(--gold-light);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 20px;
+  }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .book-card {
+    background: var(--bg);
+    border: 1.5px solid var(--gold-light);
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .book-age {
+    font-family: system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--bronze);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .book-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--emerald);
+  }
+
+  .book-desc {
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* CTA Instagram */
+  .cta-box {
+    background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+    color: #FDF8EC;
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 20px 18px;
+    text-align: center;
+  }
+
+  .cta-box h3 { margin: 0 0 8px; color: #F5D590; font-size: 19px; }
+  .cta-box p { margin: 0 auto 14px; max-width: 540px; font-size: 14px; color: #DCE9E2; font-family: system-ui, sans-serif; }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--gold);
+    color: #1F170A;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    padding: 12px 26px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .cta-btn:hover { background: #DFB15E; }
+
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px dashed var(--gold-light);
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <div class="kicker">Сімейна освітньо-правова екосистема «Золотий Сувій»</div>
+    <h1>📜 Портал Лісового Містечка</h1>
+    <p>Оберіть вік мандрівника, щоб відкрити інтерактивну пригоду від Мудрої Сови Аглаї та Бобра Гната й отримати перший Золотий Ключ</p>
+  </header>
+
+  <div class="content">
+    <!-- Навігатор за віком -->
+    <div class="age-grid">
+      <button class="age-btn active" id="btn-kids" onclick="switchAge('kids')">
+        <span class="age-title">🧸 Для малюків (3,5–6 років)</span>
+        <span class="age-desc">Казкова прогулянка з Вікі та Бобром Гнатом без складних слів</span>
+      </button>
+      <button class="age-btn" id="btn-school" onclick="switchAge('school')">
+        <span class="age-title">🕵️ Школярі (7–15+ р.) і батьки</span>
+        <span class="age-desc">Рентген договору та Залізні Терези Балансу</span>
+      </button>
+    </div>
+
+    <!-- БЛОК ДЛЯ МАЛЮКІВ -->
+    <div class="section-box visible" id="sec-kids">
+      <h2>🌲 Пригода з Вікі: «Компас Бобра Гната»</h2>
+      <div class="story-card">
+        Маленька Вікі несла кошик пиріжків до Мудрої Сови Аглаї, але після дощику на стежці з’явилася велика калюжа! Бобер Гнат усміхнувся: <em>«Не поспішай і не засмучуйся! Зроби три спокійні вдихи й обери безпечну стежинку»</em>.
+        <br><br><strong>Допоможи Вікі обрати правильний шлях:</strong>
+      </div>
+      <div class="choice-list">
+        <button class="choice-btn" onclick="checkKids(1, this)">🏃‍♀️ Побігти навпростець через глибоку калюжу!</button>
+        <button class="choice-btn" onclick="checkKids(2, this)">🪨 Зробити «Стоп-паузу» (3 спокійні вдихи) та обійти по сухих камінчиках (План Б)</button>
+        <button class="choice-btn" onclick="checkKids(3, this)">😢 Сісти на пеньок і повернутися додому</button>
+      </div>
+      <div class="feedback" id="fb-kids"></div>
+
+      <div class="keys-box">
+        <strong>🔑 Скарбничка досягнень малюка:</strong>
+        <div class="keys-grid">
+          <span class="key-chip key-open">🌰 Горішок Спокою: Відкрито!</span>
+          <span class="key-chip key-locked">🔒 Перо Вікі (у книзі)</span>
+          <span class="key-chip key-locked">🔒 Скринька Єнота (у книзі)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- БЛОК ДЛЯ ШКОЛЯРІВ І БАТЬКІВ -->
+    <div class="section-box" id="sec-school">
+      <h2>🕵️ Інтерактивні тренажери (7–15+ років та батьки)</h2>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-law" onclick="switchTrainer('law')">🔎 1. Право: Рентген договору</button>
+        <button class="tab-btn" id="tab-fin" onclick="switchTrainer('fin')">⚖️ 2. Фінанси: Залізні Терези</button>
+      </div>
+
+      <!-- Тренажер 1: Рентген договору (Спецкнига А) -->
+      <div class="trainer-pane active" id="pane-law">
+        <p style="font-size:14px; color:var(--muted); margin-top:0; font-family:system-ui,sans-serif;">
+          <strong>Завдання («Золоте Скельце Софійки»):</strong> натисни прямо на <strong>2 підступні фрази</strong> в тексті заяви нижче, щоб викрити пастки «Бюро Зручних Паперів» (<span id="xrayCount">знайдено 0 із 2</span>):
+        </p>
+        <div class="xray-doc">
+          <span class="xray-clause" onclick="clickXray(this, false, 'Це звичайний вступний рядок — він безпечний, якщо далі зафіксовані чесні умови.')">Я, Заявник, прошу відкрити мені рахунок на умовах цього документа. </span>
+          <span class="xray-clause" onclick="clickXray(this, true, '🔎 Пастка №1 (Ключ №4): непідписані 500 сторінок на сайті та одностороння зміна тарифів не мають сили (ст. 634 ЦКУ, ст. 18 ЗУ про права споживачів). Вимагайте підписаний аркуш із реальними тарифами!')">Підписанням цієї сторінки я погоджуюся з 500-сторінковими Правилами на сайті та їх односторонньою зміною без моєї згоди</span>
+          <span class="xray-clause" onclick="clickXray(this, false, 'Звичайна зв’язка тексту.')">. Також я надаю </span>
+          <span class="xray-clause" onclick="clickXray(this, true, '🔎 Пастка №2 (Ключ №2): надмірний збір даних! Ставте «Цільовий замок» за п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних» — обробка лише для конкретної послуги, без передачі третім особам.')">безстрокову згоду на передачу моїх персональних даних і фото будь-яким партнерам</span>
+          <span>.</span>
+        </div>
+        <div class="feedback" id="fb-xray"></div>
+      </div>
+
+      <!-- Тренажер 2: Залізні Терези (Том 3) -->
+      <div class="trainer-pane" id="pane-fin">
+        <div class="story-card">
+          <strong>Епізод 1 («Таємниця Дубового Банку»):</strong><br>
+          Борсук Борис вклав у пекарню <strong>50 власних золотих</strong>. Ведмідь Потап привіз борошно на <strong>20 золотих у борг</strong>. Потім Борис купив кам’яну піч за <strong>30 золотих із каси</strong>.
+          <br>Ворона Дрібний Шрифт закричала: <em>«Ти збіднів на 30 золотих!»</em>. Чи права Ворона з погляду Залізних Терезів Балансу?
+        </div>
+        <div class="choice-list">
+          <button class="choice-btn" onclick="checkFin(1, this)">А) Так, бо готівки в касі стало менше на 30 золотих</button>
+          <button class="choice-btn" onclick="checkFin(2, this)">Б) Ні: це обмін активів (Каса −30, Піч +30). Загальний баланс залишився рівним: 70 = 70</button>
+          <button class="choice-btn" onclick="checkFin(3, this)">В) Ні, просто виріс борг Ведмедю Потапу</button>
+        </div>
+        <div class="feedback" id="fb-fin"></div>
+      </div>
+
+      <div class="keys-box">
+        <strong>🗝️ Твій прогрес у Місті Чесних Угод:</strong>
+        <div class="keys-grid">
+          <span class="key-chip key-open">🔑 Ключ №1: SOVA-2026</span>
+          <span class="key-chip key-locked">🔒 Ключ №2</span>
+          <span class="key-chip key-locked">🔒 Ключ №3</span>
+          <span class="key-chip key-locked">🔒 Ключі №4–10</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted);">Збери всі ключі та відкрий Скриню Скарбниці у повних книгах серії!</div>
+      </div>
+    </div>
+
+    <!-- КАРТА ВСЕСВІТУ -->
+    <div class="catalog">
+      <h2>🧭 Карта всесвіту «Золотий Сувій» (на виріст)</h2>
+      <div class="book-grid">
+        <div class="book-card">
+          <span class="book-age">Вік 3,5–6 років</span>
+          <span class="book-title">Перші стежки та Віршовані книги</span>
+          <span class="book-desc">Акварельні історії у віршах із Вікі, пальчикові лабіринти, «Шукалка 3,5+» та підказки для батьків.</span>
+        </div>
+        <div class="book-card">
+          <span class="book-age">Вік 6–12 років</span>
+          <span class="book-title">Правила чесних угод (Абетка та Казки 1–7)</span>
+          <span class="book-desc">33 віршовані літери права, історії про гарантію, чесний обмін, завдаток та дрібний шрифт.</span>
+        </div>
+        <div class="book-card">
+          <span class="book-age">Вік 8–15+ років і дорослі</span>
+          <span class="book-title">Таємниця Дубового Банку &amp; «Це ти чи не ти?»</span>
+          <span class="book-desc">Залізні Терези Балансу, інфляція, 10 Золотих Ключів Господаря, конструктор заяв і тренажери без повторів.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA НА INSTAGRAM -->
+    <div class="cta-box">
+      <h3>Хочете відкрити повну книгу або набір для родини?</h3>
+      <p>Напишіть нам кодове слово <strong>СУВІЙ</strong> у дірект Instagram — надішлемо зразки сторінок і допоможемо обрати книгу за віком дитини.</p>
+      <a class="cta-btn" href="https://instagram.com/ksunjka3" target="_blank" rel="noopener">Перейти в Instagram @ksunjka3 →</a>
+    </div>
+  </div>
+
+  <footer>
+    «Документ служить мені, а не я документу. Хто вміє рахувати й читати — того не обдурить жодна хитрість!» · Золотий Сувій
+  </footer>
+</div>
+
+<script>
+  function switchAge(mode) {
+    document.getElementById('btn-kids').classList.toggle('active', mode === 'kids');
+    document.getElementById('btn-school').classList.toggle('active', mode === 'school');
+    document.getElementById('sec-kids').classList.toggle('visible', mode === 'kids');
+    document.getElementById('sec-school').classList.toggle('visible', mode === 'school');
+  }
+
+  function switchTrainer(type) {
+    document.getElementById('tab-law').classList.toggle('active', type === 'law');
+    document.getElementById('tab-fin').classList.toggle('active', type === 'fin');
+    document.getElementById('pane-law').classList.toggle('active', type === 'law');
+    document.getElementById('pane-fin').classList.toggle('active', type === 'fin');
+  }
+
+  function checkKids(ans, btn) {
+    document.querySelectorAll('#sec-kids .choice-btn').forEach(b => b.classList.remove('ok', 'err'));
+    const fb = document.getElementById('fb-kids');
+    if (ans === 2) {
+      btn.classList.add('ok');
+      fb.className = 'feedback ok';
+      fb.innerHTML = '🌟 Чудово! Це головний секрет Бобра Гната: Стоп-пауза (3 спокійні вдихи) → План Б (обхід по сухих камінчиках)!';
+    } else if (ans === 1) {
+      btn.classList.add('err');
+      fb.className = 'feedback err';
+      fb.innerHTML = '💦 Ой! Якщо поспішити й стрибнути в калюжу — замочиш сандалики. Спробуй зробити «Стоп-паузу» та знайти План Б!';
+    } else {
+      btn.classList.add('err');
+      fb.className = 'feedback err';
+      fb.innerHTML = '🦉 Мудра Сова каже: перешкода — не привід здаватися! Подивися уважніше: поруч є сухі камінчики.';
+    }
+  }
+
+  let xrayFound = 0;
+  function clickXray(el, isTrap, msg) {
+    const fb = document.getElementById('fb-xray');
+    if (isTrap) {
+      if (!el.classList.contains('found-trap')) {
+        el.classList.add('found-trap');
+        xrayFound++;
+        document.getElementById('xrayCount').textContent = xrayFound >= 2
+          ? '✓ УСІ 2 ПАСТКИ ВИКРИТО!'
+          : `знайдено ${xrayFound} із 2`;
+      }
+      fb.className = 'feedback ok';
+      fb.textContent = msg;
+    } else {
+      el.classList.add('safe-checked');
+      fb.className = 'feedback err';
+      fb.textContent = '✓ ' + msg + ' Шукай підступні умови про 500 сторінок і передачу даних!';
+    }
+  }
+
+  function checkFin(ans, btn) {
+    document.querySelectorAll('#pane-fin .choice-btn').forEach(b => b.classList.remove('ok', 'err'));
+    const fb = document.getElementById('fb-fin');
+    if (ans === 2) {
+      btn.classList.add('ok');
+      fb.className = 'feedback ok';
+      fb.innerHTML = '⚖️ Браво! Гроші (−30) перетворилися на піч (+30) усередині лівої шальки. Активи (70) = Капітал (50) + Борг Потапу (20).';
+    } else {
+      btn.classList.add('err');
+      fb.className = 'feedback err';
+      fb.innerHTML = '⚠️ Не зовсім! Готівка зменшилася на 30, але в пекарні з’явилася цінна піч за 30 золотих. Спробуй ще раз!';
+    }
+  }
+</script>
+</body>
+</html>
